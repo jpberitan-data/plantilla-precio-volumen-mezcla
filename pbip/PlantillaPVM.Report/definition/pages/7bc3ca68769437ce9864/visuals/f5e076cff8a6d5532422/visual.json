@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "f5e076cff8a6d5532422",
+  "position": {
+    "x": 644,
+    "y": 224,
+    "z": 0,
+    "width": 612,
+    "height": 480,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "La regla",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt",
+                      "color": "#14563F",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Volumen, mezcla y precio tienen que sumar exactamente la variación total. Si la fila de control no da cero, el análisis no sale.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1E2A26",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1E2A26",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Para usar la plantilla con tus datos: reemplazá datos/hechos.csv con las columnas Caso, Periodo (Base o Actual), Item, Cantidad e Importe, y actualizá.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1E2A26",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1E2A26",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "La misma cuenta está en Excel, en plantilla/plantilla-precio-volumen-mezcla.xlsx.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1E2A26",
+                      "fontFamily": "Roboto"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

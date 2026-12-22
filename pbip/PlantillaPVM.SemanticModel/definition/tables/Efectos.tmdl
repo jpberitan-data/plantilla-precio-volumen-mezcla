@@ -1,0 +1,28 @@
+table Efectos
+	lineageTag: 2b407e05-da11-4fc8-bb76-c70f9bf63200
+
+	column 'Efecto'
+		dataType: string
+		lineageTag: a0314c67-7256-4b25-813a-8e39d1c38218
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Efecto]
+		sortByColumn: 'Orden'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden'
+		dataType: int64
+		isHidden
+		lineageTag: 0cee2353-abe1-47b0-80c0-c182b4dd2dd0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Efectos = calculated
+		mode: import
+		source =
+				DATATABLE ( "Efecto", STRING, "Orden", INTEGER, { { "Base", 1 }, { "Volumen", 2 }, { "Mezcla", 3 }, { "Precio", 4 } } )
+

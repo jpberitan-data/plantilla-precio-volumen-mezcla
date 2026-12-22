@@ -1,0 +1,15 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-UY
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["CarpetaDatos", "Hechos"]
+
+ref table Hechos
+ref table Casos
+ref table Efectos
+ref table Medidas
+

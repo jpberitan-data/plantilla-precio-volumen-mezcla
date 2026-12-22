@@ -1,0 +1,57 @@
+table Hechos
+	lineageTag: e648a7ec-0612-4c70-8931-1379d3ec992a
+
+	column 'Caso'
+		dataType: string
+		lineageTag: 057aa175-ceef-4cda-90eb-fc7686d49b7b
+		summarizeBy: none
+		sourceColumn: Caso
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Periodo'
+		dataType: string
+		lineageTag: 4af6a8eb-67ad-4037-95b7-e22904ad3b47
+		summarizeBy: none
+		sourceColumn: Periodo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Item'
+		dataType: string
+		lineageTag: 414d79ea-1346-40bb-a730-280872c3a503
+		summarizeBy: none
+		sourceColumn: Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cantidad'
+		dataType: double
+		formatString: #,0
+		lineageTag: c71c4f75-8a24-4e0e-aedc-485ddb43cc03
+		summarizeBy: none
+		sourceColumn: Cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Importe'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 1fb7b97f-8d4e-4134-9047-97c594daac35
+		summarizeBy: none
+		sourceColumn: Importe
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Hechos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "hechos.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"Caso", type text}, {"Periodo", type text}, {"Item", type text}, {"Cantidad", type number}, {"Importe", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

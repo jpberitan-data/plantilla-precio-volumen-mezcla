@@ -1,0 +1,145 @@
+table Medidas
+	lineageTag: fe9e7352-4a55-414c-98c2-d9a063ecbc70
+
+	/// Caso del segmentador. Sin elegir, el de la carne.
+	measure 'Caso elegido' = SELECTEDVALUE ( Casos[Caso], "Carne por destino, 2024 a 2025" )
+		displayFolder: Base
+		lineageTag: 06f6c8de-12de-415c-8fb4-4e1430e159cf
+
+	measure 'Cantidad base' =
+			VAR C = [Caso elegido]
+			RETURN
+			    CALCULATE ( SUM ( Hechos[Cantidad] ), Hechos[Periodo] = "Base", Hechos[Caso] = C )
+		formatString: #,0.0
+		displayFolder: Base
+		lineageTag: fdd8d60c-523e-4555-8277-a543e63785ac
+
+	measure 'Cantidad actual' =
+			VAR C = [Caso elegido]
+			RETURN
+			    CALCULATE ( SUM ( Hechos[Cantidad] ), Hechos[Periodo] = "Actual", Hechos[Caso] = C )
+		formatString: #,0.0
+		displayFolder: Base
+		lineageTag: 7d4582c0-1ade-4e62-ade8-c6f792cfd77c
+
+	measure 'Importe base' =
+			VAR C = [Caso elegido]
+			RETURN
+			    CALCULATE ( SUM ( Hechos[Importe] ), Hechos[Periodo] = "Base", Hechos[Caso] = C )
+		formatString: #,0.0
+		displayFolder: Base
+		lineageTag: 7e6a64d1-a236-4d04-b4b0-5519d43f8937
+
+	measure 'Importe actual' =
+			VAR C = [Caso elegido]
+			RETURN
+			    CALCULATE ( SUM ( Hechos[Importe] ), Hechos[Periodo] = "Actual", Hechos[Caso] = C )
+		formatString: #,0.0
+		displayFolder: Base
+		lineageTag: 6e41dd8e-4bc4-45b5-9c5b-7237739a2a29
+
+	measure 'Precio base' = DIVIDE ( [Importe base], [Cantidad base] )
+		formatString: #,0.000
+		displayFolder: Base
+		lineageTag: bf519406-f10e-468d-9a8c-76ad674224b1
+
+	measure 'Precio actual' = DIVIDE ( [Importe actual], [Cantidad actual] )
+		formatString: #,0.000
+		displayFolder: Base
+		lineageTag: 0f64d98d-fee6-4d63-b0aa-f59832bde82a
+
+	/// Precio promedio de todo el período base: valúa el efecto volumen.
+	measure 'Precio base promedio' = CALCULATE ( [Precio base], REMOVEFILTERS ( Hechos[Item] ) )
+		formatString: #,0.000
+		displayFolder: Base
+		lineageTag: 94867e04-2d5e-4944-964d-d0d511ed13b1
+
+	/// Cuánto cambia el importe si solo cambia la cantidad total, al precio promedio base. Se reparte entre ítems según su parte de la cantidad base.
+	measure 'Efecto volumen' =
+			VAR Q0T = CALCULATE ( [Cantidad base], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR Q1T = CALCULATE ( [Cantidad actual], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR P0A = [Precio base promedio]
+			RETURN
+			    SUMX ( VALUES ( Hechos[Item] ), DIVIDE ( [Cantidad base], Q0T ) * ( Q1T - Q0T ) * P0A )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Efectos
+		lineageTag: e79ff83a-bec1-4b20-b8f6-f04f0e25d34d
+
+	/// Cuánto cambia porque se vende otra combinación: cambio de participación de cada ítem, a su precio base.
+	measure 'Efecto mezcla' =
+			VAR Q0T = CALCULATE ( [Cantidad base], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR Q1T = CALCULATE ( [Cantidad actual], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR P0A = [Precio base promedio]
+			RETURN
+			    SUMX (
+			        VALUES ( Hechos[Item] ),
+			        VAR P0 = IF ( [Cantidad base] > 0, [Precio base], P0A )
+			        RETURN Q1T * ( DIVIDE ( [Cantidad actual], Q1T ) - DIVIDE ( [Cantidad base], Q0T ) ) * P0
+			    )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Efectos
+		lineageTag: 77ad16c1-0bc0-42e8-8d7c-f2445b07e5eb
+
+	/// Cuánto cambia porque cada ítem vale distinto: cambio de precio sobre la cantidad actual.
+	measure 'Efecto precio' =
+			VAR Q0T = CALCULATE ( [Cantidad base], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR Q1T = CALCULATE ( [Cantidad actual], REMOVEFILTERS ( Hechos[Item] ) )
+			VAR P0A = [Precio base promedio]
+			RETURN
+			    SUMX (
+			        VALUES ( Hechos[Item] ),
+			        VAR P0 = IF ( [Cantidad base] > 0, [Precio base], P0A )
+			        VAR P1 = IF ( [Cantidad actual] > 0, [Precio actual], P0 )
+			        RETURN [Cantidad actual] * ( P1 - P0 )
+			    )
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Efectos
+		lineageTag: 6f1b0b5b-eb2f-463f-9f98-f9f954095c8e
+
+	measure 'Variación total' = [Importe actual] - [Importe base]
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Efectos
+		lineageTag: bb118886-ee47-44c4-a803-a67e15052faa
+
+	measure 'Efecto total del ítem' = [Efecto volumen] + [Efecto mezcla] + [Efecto precio]
+		formatString: +#,0.0;-#,0.0;0.0
+		displayFolder: Efectos
+		lineageTag: 78cb90a6-fb91-4981-b5a9-a2f6ea7d7fcb
+
+	/// Variación total menos los tres efectos. Si no da cero, el análisis no sale.
+	measure 'Control (tiene que dar 0)' = CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) )
+		formatString: 0.000
+		displayFolder: Efectos
+		lineageTag: fe08beeb-8dc4-4e0f-b89d-956935446e4c
+
+	/// Valores de la cascada: base más los tres efectos da el importe actual.
+	measure 'Puente' =
+			SWITCH (
+			    SELECTEDVALUE ( Efectos[Efecto] ),
+			    "Base", [Importe base],
+			    "Volumen", [Efecto volumen],
+			    "Mezcla", [Efecto mezcla],
+			    "Precio", [Efecto precio]
+			)
+		formatString: #,0.0
+		displayFolder: Efectos
+		lineageTag: 85373af9-49b6-4577-a3f4-2fa05974c118
+
+	measure 'Unidades (texto)' = IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Importes en millones de USD; cantidades en toneladas", "Importes en miles de libras; cantidades en unidades" )
+		displayFolder: Textos
+		lineageTag: 8a52fa50-0555-4da6-9575-b50950930b48
+
+	column 'Columna'
+		dataType: int64
+		isHidden
+		lineageTag: 71717d5e-6e88-4346-9739-6d06cc02a165
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [x]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = ROW ( "x", 0 )
+

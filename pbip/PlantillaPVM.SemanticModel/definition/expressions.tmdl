@@ -1,0 +1,7 @@
+expression CarpetaDatos = "C:\PlantillaPVM\datos\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 612e7ec0-d18a-42e9-911b-d8d0334b346d
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Text
+

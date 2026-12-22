@@ -1,0 +1,28 @@
+table Casos
+	lineageTag: 23f989a9-64a9-41e8-9c94-fa78f7e20683
+
+	column 'Caso'
+		dataType: string
+		lineageTag: 73841856-9e30-4bbe-a65f-8acf33500957
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Caso]
+		sortByColumn: 'Orden'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden'
+		dataType: int64
+		isHidden
+		lineageTag: 8ba13d94-8baf-4c1c-9068-797c91a39fcf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Casos = calculated
+		mode: import
+		source =
+				DATATABLE ( "Caso", STRING, "Orden", INTEGER, { { "Carne por destino, 2024 a 2025", 1 }, { "Comercio por producto, ene-nov 2010 a 2011", 2 } } )
+

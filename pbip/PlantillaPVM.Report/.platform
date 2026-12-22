@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PlantillaPVM"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6152ac5d-664c-49ea-a477-d5e81961cc8d"
+  }
+}

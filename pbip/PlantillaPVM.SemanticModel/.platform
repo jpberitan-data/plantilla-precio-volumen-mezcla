@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PlantillaPVM"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "69d75338-971a-40d9-b6c2-b43d5ec4a255"
+  }
+}
