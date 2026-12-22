@@ -56,7 +56,8 @@ for pid, tit in [('p1', 'Todo total esconde tres historias'), ('p2', 'Quién mov
 for i, (k, m_, t) in enumerate([('k1', 'Efecto volumen', 'Volumen'), ('k2', 'Efecto mezcla', 'Mezcla'), ('k3', 'Efecto precio', 'Precio'), ('k4', 'Control (tiene que dar 0)', 'Control: tiene que dar 0')]):
     p.card('p1', k, 24 + i * 310, 88, 294, 120, m_, t, z=i + 1)
 p.vis('p1', 'cascada', 'waterfallChart', 24, 224, 920, 480, roles={"Category": [FC('Efectos', 'Efecto')], "Y": [FM('Puente')]},
-      title='Del importe base al actual: volumen, mezcla y precio', sort=(FC('Efectos', 'Efecto'), 'Ascending'), z=10)
+      title='Del importe base al actual: volumen, mezcla y precio', sort=(FC('Efectos', 'Efecto'), 'Ascending'), z=10,
+    objects={"sentimentColors": [{"properties": {"increaseFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#1E8463'"}}}}}, "decreaseFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#C25B4A'"}}}}}, "totalFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#BF8A30'"}}}}}}}]})
 p.insight('p1', 960, 224, 296, 480, 'Tres preguntas', ['Volumen: ¿cuánto cambia si solo cambia la cantidad?', 'Mezcla: ¿cuánto cambia porque se vende otra combinación?', 'Precio: ¿cuánto cambia porque cada cosa vale distinto?',
           'En la carne, 73 de los 444 millones que parecían precio eran mezcla: vender más a destinos que pagan mejor.'])
 p.vis('p2', 'barras', 'clusteredBarChart', 24, 88, 520, 616, roles={"Category": [FC('Hechos', 'Item')], "Y": [FM('Efecto total del ítem')]},

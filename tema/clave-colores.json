@@ -1,0 +1,16 @@
+{
+  "1 · Tres historias": [
+    [
+      "#1E8463",
+      "Verde: importe base y lo que suma"
+    ],
+    [
+      "#BF8A30",
+      "Dorado: importe actual"
+    ],
+    [
+      "#C25B4A",
+      "Rojo: lo que resta"
+    ]
+  ]
+}
