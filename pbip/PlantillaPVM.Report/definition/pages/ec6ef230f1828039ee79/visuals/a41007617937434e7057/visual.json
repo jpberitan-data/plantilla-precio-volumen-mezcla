@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "12pt",
-                      "color": "#14563F",
+                      "color": "#0F3828",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -35,7 +35,7 @@
                     "value": "Volumen: ¿cuánto cambia si solo cambia la cantidad?",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -47,7 +47,7 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -59,7 +59,7 @@
                     "value": "Mezcla: ¿cuánto cambia porque se vende otra combinación?",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -71,7 +71,7 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -83,7 +83,7 @@
                     "value": "Precio: ¿cuánto cambia porque cada cosa vale distinto?",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -95,7 +95,7 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
@@ -107,7 +107,7 @@
                     "value": "En la carne, 73 de los 444 millones que parecían precio eran mezcla: vender más a destinos que pagan mejor.",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#1E2A26",
+                      "color": "#042315",
                       "fontFamily": "Roboto"
                     }
                   }
