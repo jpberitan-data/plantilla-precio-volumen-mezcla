@@ -5,7 +5,7 @@ Todas las cuentas son fórmulas: se pegan los datos en las columnas A a E y el r
 import sys, pandas as pd
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
-VERDE, DORADO, CREMA, GRIS = '14302A', 'BF8A30', 'F4F2EC', '5E6B66'
+VERDE, DORADO, CREMA, GRIS = '042315', 'C7AB6E', 'FFFAF4', '4F5E55'
 F = lambda **k: Font(name='Roboto', **k)
 h = pd.read_csv(sys.argv[1], dtype={'Item': str})
 wb = Workbook()
@@ -22,7 +22,7 @@ txt = ['Plantilla de precio, volumen y mezcla', '',
        'Las hojas Ejemplo carne y Ejemplo comercio tienen los casos de la serie «Kilos y pesos».',
        'Juan Pablo Beritán · Analista de datos · github.com/jpberitan-data']
 for i, t in enumerate(txt, 1):
-    c = ws.cell(i, 1, t); c.font = F(size=16 if i == 1 else 11, bold=i == 1, color=VERDE if i == 1 else '1E2A26')
+    c = ws.cell(i, 1, t); c.font = F(size=16 if i == 1 else 11, bold=i == 1, color=VERDE if i == 1 else '042315')
 ws.column_dimensions['A'].width = 110
 
 def hoja(nombre, filas, unidades, n_vacias=0):
