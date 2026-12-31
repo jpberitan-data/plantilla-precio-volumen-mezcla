@@ -150,11 +150,11 @@ Efecto total del ítem =
 
 **Control (tiene que dar 0)** · formato `0.000`
 
-Variación total menos los tres efectos. Si no da cero, el análisis no sale.
+Variación total menos los tres efectos, redondeada a 6 decimales. Si no da cero, el análisis no sale.
 
 ```dax
 Control (tiene que dar 0) =
-CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) )
+ROUND ( CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) ), 6 )
 ```
 
 **Puente** · formato `#,0.0`
@@ -178,5 +178,5 @@ SWITCH (
 
 ```dax
 Unidades (texto) =
-IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Importes en millones de USD; cantidades en toneladas", "Importes en miles de libras; cantidades en unidades" )
+IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Millones de USD y toneladas", "Miles de libras y unidades" )
 ```

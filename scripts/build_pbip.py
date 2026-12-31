@@ -38,8 +38,8 @@ RETURN
     )''', 'Cuánto cambia porque cada ítem vale distinto: cambio de precio sobre la cantidad actual.')
 p.m('Variación total', 'Efectos', S, '[Importe actual] - [Importe base]')
 p.m('Efecto total del ítem', 'Efectos', S, '[Efecto volumen] + [Efecto mezcla] + [Efecto precio]')
-p.m('Control (tiene que dar 0)', 'Efectos', '0.000', 'CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) )',
-    'Variación total menos los tres efectos. Si no da cero, el análisis no sale.')
+p.m('Control (tiene que dar 0)', 'Efectos', '0.000', 'ROUND ( CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) ), 6 )',
+    'Variación total menos los tres efectos, redondeada a 6 decimales. Si no da cero, el análisis no sale.')
 p.m('Puente', 'Efectos', N, '''SWITCH (
     SELECTEDVALUE ( Efectos[Efecto] ),
     "Base", [Importe base],
@@ -47,7 +47,7 @@ p.m('Puente', 'Efectos', N, '''SWITCH (
     "Mezcla", [Efecto mezcla],
     "Precio", [Efecto precio]
 )''', 'Valores de la cascada: base más los tres efectos da el importe actual.')
-p.m('Unidades (texto)', 'Textos', '', 'IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Importes en millones de USD; cantidades en toneladas", "Importes en miles de libras; cantidades en unidades" )')
+p.m('Unidades (texto)', 'Textos', '', 'IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Millones de USD y toneladas", "Miles de libras y unidades" )')
 p.modelo()
 FM, FC = p.FM, p.FC
 p.page('p1', '1 · Tres historias'); p.page('p2', '2 · Quién movió el total'); p.page('p3', '3 · La fila de control')
@@ -60,10 +60,11 @@ p.vis('p1', 'cascada', 'waterfallChart', 24, 224, 920, 480, roles={"Category": [
     objects={"sentimentColors": [{"properties": {"increaseFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#0F3828'"}}}}}, "decreaseFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#A63A2B'"}}}}}, "totalFill": {"solid": {"color": {"expr": {"Literal": {"Value": "'#C7AB6E'"}}}}}}}]})
 p.insight('p1', 960, 224, 296, 480, 'Tres preguntas', ['Volumen: ¿cuánto cambia si solo cambia la cantidad?', 'Mezcla: ¿cuánto cambia porque se vende otra combinación?', 'Precio: ¿cuánto cambia porque cada cosa vale distinto?',
           'En la carne, 73 de los 444 millones que parecían precio eran mezcla: vender más a destinos que pagan mejor.'])
-p.vis('p2', 'barras', 'clusteredBarChart', 24, 88, 520, 616, roles={"Category": [FC('Hechos', 'Item')], "Y": [FM('Efecto total del ítem')]},
+p.vis('p2', 'barras', 'clusteredBarChart', 24, 88, 520, 616, roles={"Category": [(FC('Hechos', 'Item'), 'Ítem')], "Y": [FM('Efecto total del ítem')]},
       title='Ítems que más movieron el total', sort=(FM('Efecto total del ítem'), 'Descending'), z=1)
-p.vis('p2', 'tabla', 'tableEx', 560, 88, 696, 616, roles={"Values": [FC('Hechos', 'Item'), FM('Importe base'), FM('Importe actual'), FM('Efecto volumen'), FM('Efecto mezcla'), FM('Efecto precio'), FM('Efecto total del ítem')]},
-      title='Detalle por ítem', sort=(FM('Efecto total del ítem'), 'Descending'), z=2)
+p.vis('p2', 'tabla', 'tableEx', 560, 88, 696, 616, roles={"Values": [(FC('Hechos', 'Item'), 'Ítem'), (FM('Importe base'), 'Base'), (FM('Importe actual'), 'Actual'), (FM('Efecto volumen'), 'Volumen'), (FM('Efecto mezcla'), 'Mezcla'), (FM('Efecto precio'), 'Precio'), (FM('Efecto total del ítem'), 'Total')]},
+      title='Detalle por ítem', sort=(FM('Efecto total del ítem'), 'Descending'), z=2,
+      objects=p.anchos([('Hechos.Item', 170)] + [(f'Medidas.{x}', 75) for x in ('Importe base', 'Importe actual', 'Efecto volumen', 'Efecto mezcla', 'Efecto precio', 'Efecto total del ítem')]))
 for i, (k, m_, t) in enumerate([('k1', 'Variación total', 'Variación total'), ('k2', 'Efecto volumen', 'Volumen'), ('k3', 'Efecto mezcla', 'Mezcla'), ('k4', 'Efecto precio', 'Precio')]):
     p.card('p3', k, 24 + i * 310, 88, 294, 120, m_, t, z=i + 1)
 p.card('p3', 'k5', 24, 224, 604, 160, 'Control (tiene que dar 0)', 'Control: variación total menos los tres efectos', z=5)

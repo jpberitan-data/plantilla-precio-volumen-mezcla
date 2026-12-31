@@ -94,8 +94,10 @@ RETURN
     def L(v): return {"expr": {"Literal": {"Value": v}}}
     def vis(self, page, key, vtype, x, y, wd, ht, roles=None, title=None, sort=None, objects=None, z=0):
         def proj(f):
+            f, nombre = f if isinstance(f, tuple) else (f, None)   # (campo, nombre que se lee)
             k = 'Measure' if 'Measure' in f else 'Column'; ent = f[k]['Expression']['SourceRef']['Entity']; p = f[k]['Property']
-            return {"field": f, "queryRef": f"{ent}.{p}", "nativeQueryRef": p}
+            r = {"field": f, "queryRef": f"{ent}.{p}", "nativeQueryRef": p}
+            return dict(r, displayName=nombre) if nombre else r
         name = hx(page + key); v = {"visualType": vtype}
         if roles:
             v["query"] = {"queryState": {r: {"projections": [proj(f) for f in fs]} for r, fs in roles.items()}}
@@ -103,9 +105,13 @@ RETURN
         if objects: v["objects"] = objects
         if title: v["visualContainerObjects"] = {"title": [{"properties": {"show": self.L("true"), "text": self.L("'" + title.replace("'", "''") + "'")}}]}
         if vtype != 'textbox': v["drillFilterOtherVisuals"] = True
-        wj(f'{self.RP}/definition/pages/{hx(page)}/visuals/{name}/visual.json', {"$schema": f"{S}/definition/visualContainer/1.0.0/schema.json", "name": name,
+        wj(f'{self.RP}/definition/pages/{hx(page)}/visuals/{name}/visual.json', {"$schema": f"{S}/definition/visualContainer/2.0.0/schema.json", "name": name,
            "position": {"x": x, "y": y, "z": z, "width": wd, "height": ht, "tabOrder": z}, "visual": v})
         return name
+    def anchos(self, ws):
+        """Ancho fijo por columna, para que la tabla entre sin barra horizontal."""
+        return {"columnHeaders": [{"properties": {"autoSizeColumnWidth": self.L("false")}}],
+                "columnWidth": [{"properties": {"value": self.L(f"{an}D")}, "selector": {"metadata": q}} for q, an in ws]}
     def textbox(self, page, key, x, y, wd, ht, runs, z=0):
         paras = [{"textRuns": [{"value": t, "textStyle": st} for t, st in para]} for para in runs]
         return self.vis(page, key, 'textbox', x, y, wd, ht, objects={"general": [{"properties": {"paragraphs": paras}}]}, z=z)
@@ -116,8 +122,9 @@ RETURN
     def slicer(self, page, field, title, x=1076, y=12, wd=180, ht=64):
         return self.vis(page, 'slicer', 'slicer', x, y, wd, ht, roles={"Values": [field]}, title=title,
                         objects={"data": [{"properties": {"mode": self.L("'Dropdown'")}}], "selection": [{"properties": {"singleSelect": self.L("true")}}]}, z=50)
-    def card(self, page, key, x, y, wd, ht, meas, title, z=0):
-        return self.vis(page, key, 'card', x, y, wd, ht, roles={"Values": [self.FM(meas)]}, title=title, z=z)
+    def card(self, page, key, x, y, wd, ht, meas, title, z=0, letra=None):
+        obj = {"labels": [{"properties": {"fontSize": self.L(f"{letra}D")}}]} if letra else None   # más chica si el valor es un nombre largo
+        return self.vis(page, key, 'card', x, y, wd, ht, roles={"Values": [self.FM(meas)]}, title=title, objects=obj, z=z)
     def insight(self, page, x, y, wd, ht, head, paras, z=0):
         return self.textbox(page, 'insight', x, y, wd, ht, [[(head, H)]] + sum([[[(p, TXTS)], [('', TXTS)]] for p in paras], [])[:-1], z=z)
     def page(self, pid, disp): self.pages.append((pid, disp))
@@ -125,17 +132,16 @@ RETURN
         RP = self.RP
         wj(f'{RP}/definition.pbir', {"$schema": f"{S}/definitionProperties/1.0.0/schema.json", "version": "4.0", "datasetReference": {"byPath": {"path": f"../{self.NAME}.SemanticModel"}}})
         wj(f'{RP}/.platform', {"$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json", "metadata": {"type": "Report", "displayName": self.NAME}, "config": {"version": "2.0", "logicalId": g()}})
-        wj(f'{RP}/definition/version.json', {"$schema": f"{S}/definition/versionMetadata/1.0.0/schema.json", "version": "1.0.0"})
+        wj(f'{RP}/definition/version.json', {"$schema": f"{S}/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"})
         th = json.load(open(theme)); tn = os.path.basename(theme)
         wj(f'{RP}/StaticResources/RegisteredResources/{tn}', th); wj(f'{RP}/StaticResources/SharedResources/BaseThemes/CY24SU06.json', th)
-        wj(f'{RP}/definition/report.json', {"$schema": f"{S}/definition/report/1.0.0/schema.json",
+        wj(f'{RP}/definition/report.json', {"$schema": f"{S}/definition/report/2.0.0/schema.json",
             "themeCollection": {"baseTheme": {"name": "CY24SU06", "reportVersionAtImport": "5.55", "type": "SharedResources"}, "customTheme": {"name": tn, "reportVersionAtImport": "5.55", "type": "RegisteredResources"}},
-            "layoutOptimization": "None",
             "resourcePackages": [{"name": "SharedResources", "type": "SharedResources", "items": [{"name": "CY24SU06", "path": "BaseThemes/CY24SU06.json", "type": "BaseTheme"}]},
                                  {"name": "RegisteredResources", "type": "RegisteredResources", "items": [{"name": tn, "path": tn, "type": "CustomTheme"}]}],
             "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True, "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True}})
         for pid, disp in self.pages:
-            pg = {"$schema": f"{S}/definition/page/1.0.0/schema.json", "name": hx(pid), "displayName": disp, "displayOption": "FitToPage", "height": 720, "width": 1280}
+            pg = {"$schema": f"{S}/definition/page/2.0.0/schema.json", "name": hx(pid), "displayName": disp, "displayOption": "FitToPage", "height": 720, "width": 1280}
             if pid in self.no_filtrar:
                 src, targets = self.no_filtrar[pid]; pg["visualInteractions"] = [{"source": src, "target": t, "type": "NoFilter"} for t in targets]
             wj(f'{RP}/definition/pages/{hx(pid)}/page.json', pg)

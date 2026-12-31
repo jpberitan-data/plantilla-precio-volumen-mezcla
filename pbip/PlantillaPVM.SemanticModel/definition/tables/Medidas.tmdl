@@ -106,8 +106,8 @@ table Medidas
 		displayFolder: Efectos
 		lineageTag: 78cb90a6-fb91-4981-b5a9-a2f6ea7d7fcb
 
-	/// Variación total menos los tres efectos. Si no da cero, el análisis no sale.
-	measure 'Control (tiene que dar 0)' = CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) )
+	/// Variación total menos los tres efectos, redondeada a 6 decimales. Si no da cero, el análisis no sale.
+	measure 'Control (tiene que dar 0)' = ROUND ( CALCULATE ( [Variación total] - [Efecto volumen] - [Efecto mezcla] - [Efecto precio], REMOVEFILTERS ( Hechos[Item] ) ), 6 )
 		formatString: 0.000
 		displayFolder: Efectos
 		lineageTag: fe08beeb-8dc4-4e0f-b89d-956935446e4c
@@ -125,7 +125,7 @@ table Medidas
 		displayFolder: Efectos
 		lineageTag: 85373af9-49b6-4577-a3f4-2fa05974c118
 
-	measure 'Unidades (texto)' = IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Importes en millones de USD; cantidades en toneladas", "Importes en miles de libras; cantidades en unidades" )
+	measure 'Unidades (texto)' = IF ( [Caso elegido] = "Carne por destino, 2024 a 2025", "Millones de USD y toneladas", "Miles de libras y unidades" )
 		displayFolder: Textos
 		lineageTag: 8a52fa50-0555-4da6-9575-b50950930b48
 
